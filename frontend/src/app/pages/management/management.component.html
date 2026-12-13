@@ -1,0 +1,62 @@
+<main class="page">
+  <header class="page-head">
+    <div><a routerLink="/" class="back">← Painel</a><p class="eyebrow">CONFIGURAÇÃO DO INSTITUTO</p><h1>Cadastros e configurações</h1><p class="muted">Gerencie a equipe, os serviços e a disponibilidade da agenda.</p></div>
+  </header>
+  <nav class="tabs" aria-label="Seções de gestão">
+    <button [class.active]="tab() === 'professionals'" (click)="setTab('professionals')">Profissionais</button>
+    <button [class.active]="tab() === 'services'" (click)="setTab('services')">Serviços</button>
+    <button [class.active]="tab() === 'hours'" (click)="setTab('hours')">Expediente</button>
+    <button [class.active]="tab() === 'blocks'" (click)="setTab('blocks')">Bloqueios</button>
+  </nav>
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+  @if (loading()) { <p class="muted loading">Carregando dados...</p> }
+
+  @if (tab() === 'professionals') {
+    <section class="panel">
+      <div class="section-head"><div><h2>Equipe profissional</h2><p>Cadastre os profissionais e associe os serviços que cada um realiza.</p></div><button class="primary" (click)="newProfessional()">+ Novo profissional</button></div>
+      @if (editingProfessional()) {
+        <form class="editor" (ngSubmit)="saveProfessional()"><h3>{{ professionalForm.id ? 'Editar profissional' : 'Novo profissional' }}</h3>
+          <label>Nome de exibição<input name="professionalName" [(ngModel)]="professionalForm.display_name" required minlength="2" maxlength="160"></label>
+          <label>Apresentação<textarea name="professionalBio" [(ngModel)]="professionalForm.bio" rows="2" maxlength="2000"></textarea></label>
+          <label class="check"><input type="checkbox" name="professionalActive" [(ngModel)]="professionalForm.active"> Profissional ativo</label>
+          <fieldset><legend>Serviços realizados</legend><div class="checks">@for (service of services(); track service.id) {<label class="check"><input type="checkbox" [checked]="professionalForm.service_ids.includes(service.id)" (change)="toggleProfessionalService(service.id, $any($event.target).checked)">{{ service.name }}</label>} @empty {<p class="muted">Cadastre serviços primeiro.</p>}</div></fieldset>
+          <div class="actions"><button type="button" class="secondary" (click)="editingProfessional.set(false)">Cancelar</button><button class="primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar profissional' }}</button></div>
+        </form>
+      }
+      <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Serviços vinculados</th><th>Situação</th><th></th></tr></thead><tbody>@for (item of professionals(); track item.id) {<tr><td><strong>{{ item.display_name }}</strong><small>{{ item.bio || 'Sem apresentação' }}</small></td><td>{{ item.service_ids.length }}</td><td><span class="pill" [class.off]="!item.active">{{ item.active ? 'Ativo' : 'Inativo' }}</span></td><td><button class="edit" (click)="editProfessional(item)">Editar</button></td></tr>} @empty {<tr><td colspan="4" class="empty">Nenhum profissional cadastrado.</td></tr>}</tbody></table></div>
+    </section>
+  }
+
+  @if (tab() === 'services') {
+    <section class="panel">
+      <div class="section-head"><div><h2>Serviços oferecidos</h2><p>Defina categoria, duração, preço e intervalo entre atendimentos.</p></div><button class="primary" (click)="newService()">+ Novo serviço</button></div>
+      @if (editingService()) {
+        <form class="editor" (ngSubmit)="saveService()"><h3>{{ serviceForm.id ? 'Editar serviço' : 'Novo serviço' }}</h3>
+          <div class="form-grid"><label>Nome do serviço<input name="serviceName" [(ngModel)]="serviceForm.name" required minlength="2"></label><label>Categoria<select name="category" [(ngModel)]="serviceForm.category_id"><option value="">Sem categoria</option>@for (c of categories(); track c.id) {<option [value]="c.id">{{ c.name }}</option>}</select></label><label>Duração (minutos)<input name="duration" type="number" min="1" max="720" [(ngModel)]="serviceForm.duration_minutes" required></label><label>Preço (R$)<input name="price" type="number" min="0" step="0.01" [(ngModel)]="serviceForm.price" required></label><label>Intervalo adicional (minutos)<input name="buffer" type="number" min="0" max="240" [(ngModel)]="serviceForm.buffer_minutes"></label></div>
+          <label>Descrição<textarea name="serviceDescription" [(ngModel)]="serviceForm.description" rows="2"></textarea></label><label class="check"><input type="checkbox" name="serviceActive" [(ngModel)]="serviceForm.active"> Serviço ativo</label>
+          <div class="actions"><button type="button" class="secondary" (click)="editingService.set(false)">Cancelar</button><button class="primary" [disabled]="saving()">Salvar serviço</button></div>
+        </form>
+      }
+      <div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Categoria</th><th>Duração</th><th>Preço</th><th>Situação</th><th></th></tr></thead><tbody>@for (item of services(); track item.id) {<tr><td><strong>{{ item.name }}</strong><small>{{ item.description || '—' }}</small></td><td>{{ categoryName(item.category_id) }}</td><td>{{ item.duration_minutes }} min <small>+ {{ item.buffer_minutes }} min intervalo</small></td><td>{{ item.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td><td><span class="pill" [class.off]="!item.active">{{ item.active ? 'Ativo' : 'Inativo' }}</span></td><td><button class="edit" (click)="editService(item)">Editar</button></td></tr>} @empty {<tr><td colspan="6" class="empty">Nenhum serviço cadastrado.</td></tr>}</tbody></table></div>
+      <div class="category-area"><div class="section-head"><div><h3>Categorias</h3><p>Organize os serviços por tipo de atendimento.</p></div><button class="secondary" (click)="newCategory()">+ Categoria</button></div>
+        @if (editingCategory()) {<form class="inline-editor" (ngSubmit)="saveCategory()"><label>Nome<input name="categoryName" [(ngModel)]="categoryForm.name" required></label><label>Descrição<input name="categoryDescription" [(ngModel)]="categoryForm.description"></label><label>Ordem<input name="categoryOrder" type="number" min="0" [(ngModel)]="categoryForm.sort_order"></label><label class="check"><input type="checkbox" name="categoryActive" [(ngModel)]="categoryForm.active"> Ativa</label><button class="primary" [disabled]="saving()">Salvar</button><button type="button" class="secondary" (click)="editingCategory.set(false)">Cancelar</button></form>}
+        <div class="category-list">@for (c of categories(); track c.id) {<button class="category-chip" (click)="editCategory(c)">{{ c.name }} <span>Editar</span></button>} @empty {<span class="muted">Nenhuma categoria criada.</span>}</div>
+      </div>
+    </section>
+  }
+
+  @if (tab() === 'hours') {
+    <section class="panel"><div class="section-head"><div><h2>Expediente semanal</h2><p>Configure os períodos em que cada profissional pode receber agendamentos.</p></div></div>
+      <label class="select-professional">Profissional<select [ngModel]="selectedProfessionalId" (ngModelChange)="selectProfessional($event)"><option value="">Selecione um profissional</option>@for (p of professionals(); track p.id) {<option [value]="p.id">{{ p.display_name }}</option>}</select></label>
+      @if (selectedProfessionalId) {<div class="hour-list">@for (hour of hours(); track $index) {<div class="hour-row"><label>Dia<select [(ngModel)]="hour.weekday" [name]="'weekday'+$index">@for (day of weekdays; track day.value) {<option [ngValue]="day.value">{{ day.label }}</option>}</select></label><label>Início<input type="time" [(ngModel)]="hour.starts_at" [name]="'start'+$index"></label><label>Fim<input type="time" [(ngModel)]="hour.ends_at" [name]="'end'+$index"></label><label class="check"><input type="checkbox" [(ngModel)]="hour.active" [name]="'active'+$index"> Ativo</label><button class="remove" type="button" (click)="removeHour($index)">Remover</button></div>} @empty {<p class="empty">Nenhum horário cadastrado para este profissional.</p>}</div><div class="actions"><button class="secondary" (click)="addHour()">+ Adicionar período</button><button class="primary" (click)="saveHours()" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar expediente' }}</button></div>}
+    </section>
+  }
+
+  @if (tab() === 'blocks') {
+    <section class="panel"><div class="section-head"><div><h2>Bloqueios de agenda</h2><p>Registre férias, folgas, ausências e outros períodos indisponíveis.</p></div></div>
+      <form class="editor" (ngSubmit)="saveBlock()"><h3>Novo bloqueio</h3><div class="form-grid"><label>Profissional<select name="blockProfessional" [(ngModel)]="blockForm.professional_id" required><option value="">Selecione</option>@for (p of professionals(); track p.id) {<option [value]="p.id">{{ p.display_name }}</option>}</select></label><label>Motivo<input name="reason" [(ngModel)]="blockForm.reason" placeholder="Ex.: Férias, folga, compromisso"></label><label>Início<input type="datetime-local" name="blockStart" [(ngModel)]="blockForm.starts_at" required></label><label>Fim<input type="datetime-local" name="blockEnd" [(ngModel)]="blockForm.ends_at" required></label></div><div class="actions"><button class="primary" [disabled]="saving() || !blockForm.professional_id">Cadastrar bloqueio</button></div></form>
+      <div class="table-wrap"><table><thead><tr><th>Profissional</th><th>Início</th><th>Fim</th><th>Motivo</th><th></th></tr></thead><tbody>@for (item of blocks(); track item.id) {<tr><td><strong>{{ item.professionals?.display_name || 'Profissional' }}</strong></td><td>{{ item.starts_at | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ item.ends_at | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ item.reason || '—' }}</td><td><button class="remove" (click)="deleteBlock(item)">Excluir</button></td></tr>} @empty {<tr><td colspan="5" class="empty">Nenhum bloqueio cadastrado.</td></tr>}</tbody></table></div>
+    </section>
+  }
+</main>
