@@ -16,6 +16,3 @@ def get_auth_client() -> Client:
 
 
 teste = get_auth_client()
-print(teste)
-print(teste.auth)
-print(teste.auth_url)
