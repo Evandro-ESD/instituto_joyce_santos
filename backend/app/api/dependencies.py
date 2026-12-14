@@ -1,41 +1,12 @@
-from fastapi import Depends, HTTPException, status
+import logging
+
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from app.core.supabase import get_auth_client, get_admin_client
 
+from app.core.supabase import get_admin_client, get_auth_client
+
+logger = logging.getLogger(__name__)
 bearer_scheme = HTTPBearer(auto_error=False)
-
-
-# def current_user(
-#     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-# ):
-#     if credentials is None:
-#         raise HTTPException(
-#             status_code=status.HTTP_401_UNAUTHORIZED,
-#             detail="Token de acesso não informado.",
-#         )
-#     try:
-#         response = get_auth_client().auth.get_user(credentials.credentials)
-#         if not response or not response.user:
-#             raise HTTPException(
-#                 status_code=status.HTTP_401_UNAUTHORIZED,
-#                 detail="Token inválido ou expirado",
-#             )
-#         user = response.user
-#         if user is None:
-#             raise ValueError("Usuário não encontrado")
-#         return user
-
-#     except HTTPException:
-#         raise
-#     except Exception as exc:
-#         # Registrar o erro real no log do backend.
-#         raise HTTPException(
-#             status_code=401,
-#             detail="Sessão inválida ou expirada.",
-#         ) from exc
-
-# Teste temporário
-from fastapi import HTTPException
 
 
 def current_user(
@@ -55,8 +26,8 @@ def current_user(
     except HTTPException:
         raise
 
-    except Exception as erro:
-        print(f"Erro ao validar sessão Supabase: {erro}")
+    except Exception:
+        logger.exception("Falha ao validar o token recebido do Supabase Auth")
 
         raise HTTPException(status_code=401, detail="Sessão inválida ou expirada.")
 

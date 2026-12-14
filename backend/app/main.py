@@ -4,12 +4,6 @@ from app.core.config import get_settings
 from app.api.routes import health, dashboard, clients, appointments, management
 
 settings = get_settings()
-# Debug apagar
-print("URL:", settings.supabase_url)
-print("Prefixo da chave:", settings.supabase_anon_key[:15])
-print("Tamanho da chave:", len(settings.supabase_anon_key))
-# Debug apagar
-
 
 app = FastAPI(
     title="Instituto Joyce Santos API",

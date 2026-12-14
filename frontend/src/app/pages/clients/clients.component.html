@@ -1,0 +1,20 @@
+<main class="page">
+    <header><a routerLink="/" class="back">← Painel</a><p class="eyebrow">RELACIONAMENTO</p><h1>Clientes</h1><p class="muted">Cadastre e mantenha os contatos do instituto organizados.</p></header>
+    <section class="card">
+      <div class="toolbar"><input aria-label="Buscar clientes" placeholder="Buscar por nome, telefone ou e-mail" [(ngModel)]="search" (ngModelChange)="load()"><button class="primary" (click)="newClient()">+ Novo cliente</button></div>
+      @if (error()) { <p class="error">{{ error() }}</p> }
+      @if (editing()) {
+        <form class="editor" (ngSubmit)="save()">
+          <h2>{{ form.id ? 'Editar cliente' : 'Novo cliente' }}</h2>
+          <label>Nome completo<input name="name" [(ngModel)]="form.full_name" required minlength="2"></label>
+          <label>Telefone<input name="phone" [(ngModel)]="form.phone" required></label>
+          <label>E-mail<input name="email" type="email" [(ngModel)]="form.email"></label>
+          <label>Observações<textarea name="notes" [(ngModel)]="form.notes" rows="3"></textarea></label>
+          <div class="actions"><button type="button" class="secondary" (click)="editing.set(false)">Cancelar</button><button class="primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar cliente' }}</button></div>
+        </form>
+      }
+      @if (loading()) { <p class="muted">Carregando clientes...</p> }
+      @else if (!clients().length) { <div class="empty"><strong>Nenhum cliente encontrado.</strong><p>Cadastre o primeiro cliente ou altere a busca.</p></div> }
+      @else { <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th></th></tr></thead><tbody>@for (client of clients(); track client.id) {<tr><td><strong>{{ client.full_name }}</strong></td><td>{{ client.phone }}</td><td>{{ client.email || '—' }}</td><td><button class="edit" (click)="edit(client)">Editar</button></td></tr>}</tbody></table></div> }
+    </section>
+  </main>

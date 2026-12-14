@@ -1,0 +1,23 @@
+<div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span>IJS</span><div>Instituto<strong>Joyce Santos</strong></div></div>
+      <p class="section-label">GESTÃO</p>
+      <a class="active">▦ <span>Painel</span></a>
+      <a routerLink="/agenda">▣ <span>Agenda</span></a>
+      <a routerLink="/clientes">♙ <span>Clientes</span></a>
+      <a routerLink="/gestao">✧ <span>Cadastros e configurações</span></a>
+      <div class="side-bottom"><button (click)="logout()">Sair da conta</button></div>
+    </aside>
+    <main>
+      <header><div><p class="eyebrow">VISÃO GERAL</p><h1>Bom ter você por aqui.</h1><p class="muted">Resumo da operação do Instituto Joyce Santos.</p></div><div class="date">{{ today | date:'EEEE, d MMMM':'':'pt-BR' }}</div></header>
+      @if (error()) { <div class="notice">{{ error() }}</div> }
+      <section class="stats">
+        <article><span>Agendamentos hoje</span><strong>{{ data()?.appointments_today ?? '—' }}</strong><small>Compromissos do dia</small></article>
+        <article><span>Aguardando confirmação</span><strong>{{ data()?.pending_today ?? '—' }}</strong><small>Precisam de atenção</small></article>
+        <article><span>Clientes cadastrados</span><strong>{{ data()?.clients_total ?? '—' }}</strong><small>Base de clientes</small></article>
+        <article><span>Profissionais ativos</span><strong>{{ data()?.professionals_active ?? '—' }}</strong><small>Equipe disponível</small></article>
+      </section>
+      <section class="welcome"><div><p class="eyebrow">PRÓXIMA ETAPA</p><h2>Organize os próximos atendimentos.</h2><p>A agenda já está disponível. Acompanhe os atendimentos por dia ou semana e registre novos horários com validação de disponibilidade.</p></div><div class="welcome-action"><a routerLink="/agenda">Abrir agenda →</a><span class="flower">✧</span></div></section>
+      <footer>Instituto Joyce Santos <span>•</span> Sistema de gestão</footer>
+    </main>
+  </div>

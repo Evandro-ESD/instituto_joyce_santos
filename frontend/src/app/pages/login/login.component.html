@@ -1,0 +1,35 @@
+<main class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark">IJS</div>
+      <p class="eyebrow">BELEZA • CUIDADO • BEM-ESTAR</p>
+      <h1>Instituto <em>Joyce Santos</em></h1>
+      <p class="muted">Acesse o painel de gestão do instituto.</p>
+      <form (ngSubmit)="submit()">
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          required
+          autocomplete="username"
+        />
+        <label for="password">Senha</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          required
+          autocomplete="current-password"
+        />
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+        <button type="submit" [disabled]="loading()">
+          {{ loading() ? "Entrando..." : "Entrar no painel" }}
+        </button>
+      </form>
+      <small>Área restrita à equipe autorizada.</small>
+    </section>
+  </main>

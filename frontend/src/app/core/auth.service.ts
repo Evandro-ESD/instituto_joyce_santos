@@ -32,16 +32,4 @@ export class AuthService {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   }
-
-  // Teste de erro
-  async diagnosticarSessao(): Promise<void> {
-    const { data, error } = await supabase.auth.getSession();
-
-    console.log({
-      hasSession: !!data.session,
-      hasAccessToken: !!data.session?.access_token,
-      expiresAt: data.session?.expires_at,
-      error: error?.message ?? null,
-    });
-  }
 }

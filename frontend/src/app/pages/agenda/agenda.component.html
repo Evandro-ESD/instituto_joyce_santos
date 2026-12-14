@@ -1,0 +1,36 @@
+<main class="page">
+    <header class="top"><div><a routerLink="/" class="back">← Painel</a><p class="eyebrow">ORGANIZAÇÃO DO INSTITUTO</p><h1>Agenda</h1><p class="muted">Acompanhe os horários e organize os atendimentos.</p></div><button class="primary" (click)="openNew()">+ Novo agendamento</button></header>
+    <section class="card">
+      <div class="calendar-toolbar">
+        <div class="date-nav"><button class="icon-btn" (click)="move(-1)" aria-label="Período anterior">‹</button><button class="today" (click)="goToday()">Hoje</button><button class="icon-btn" (click)="move(1)" aria-label="Próximo período">›</button><strong>{{ periodLabel() }}</strong></div>
+        <div class="view-switch"><button [class.selected]="view() === 'day'" (click)="setView('day')">Dia</button><button [class.selected]="view() === 'week'" (click)="setView('week')">Semana</button></div>
+      </div>
+      @if (error()) { <div class="notice error">{{ error() }}</div> }
+      @if (loading()) { <p class="muted loading">Carregando agenda...</p> }
+      @else if (!appointments().length) { <div class="empty"><span>✧</span><h2>Nenhum atendimento neste período</h2><p>Quando houver agendamentos, eles aparecerão aqui.</p><button class="primary" (click)="openNew()">Criar agendamento</button></div> }
+      @else {
+        @for (group of groupedAppointments(); track group.day) {
+          <section class="day-group"><div class="day-heading"><strong>{{ group.day | date:'EEEE, d MMMM':'':'pt-BR' }}</strong><span>{{ group.items.length }} atendimento(s)</span></div>
+            @for (item of group.items; track item.id) {
+              <article class="appointment"><div class="time"><strong>{{ item.starts_at | date:'HH:mm' }}</strong><span>{{ item.ends_at | date:'HH:mm' }}</span></div><div class="details"><strong>{{ item.clients?.full_name || 'Cliente' }}</strong><span>{{ item.services?.name || 'Serviço' }} · {{ item.professionals?.display_name || 'Profissional' }}</span>@if(item.client_notes){<small>{{ item.client_notes }}</small>}</div><div class="appointment-end"><span class="status" [attr.data-status]="item.status">{{ statusLabel(item.status) }}</span><strong>{{ item.price_at_booking | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong><select aria-label="Atualizar status" [ngModel]="item.status" (ngModelChange)="changeStatus(item,$event)" [disabled]="isStatusUpdating(item.id)"><option value="pending">Pendente</option><option value="confirmed">Confirmado</option><option value="in_progress">Em atendimento</option><option value="completed">Concluído</option><option value="cancelled">Cancelado</option><option value="no_show">Não compareceu</option></select></div></article>
+            }
+          </section>
+        }
+      }
+    </section>
+    @if (editing()) {
+      <div class="modal-backdrop" (click)="close()"><section class="modal" (click)="$event.stopPropagation()"><div class="modal-head"><div><p class="eyebrow">RESERVA DE HORÁRIO</p><h2>Novo agendamento</h2></div><button class="icon-btn" (click)="close()">×</button></div>
+        @if (catalogLoading()) { <div class="notice">Carregando clientes, profissionais e serviços...</div> }
+        @if (!catalogLoading() && !catalogReady()) { <div class="notice">Para agendar, cadastre ao menos um cliente, um profissional ativo, um serviço e vincule o serviço ao profissional. Configure também o expediente semanal.</div> }
+        <form (ngSubmit)="create()">
+          <label>Cliente<select name="client" [(ngModel)]="form.client_id" required><option value="">Selecione o cliente</option>@for(c of catalog().clients;track c.id){<option [value]="c.id">{{c.full_name}} · {{c.phone}}</option>}</select></label>
+          <label>Profissional<select name="professional" [(ngModel)]="form.professional_id" required><option value="">Selecione o profissional</option>@for(p of catalog().professionals;track p.id){<option [value]="p.id">{{p.display_name}}</option>}</select></label>
+          <label>Serviço<select name="service" [(ngModel)]="form.service_id" required><option value="">Selecione o serviço</option>@for(s of catalog().services;track s.id){<option [value]="s.id">{{s.name}} · {{s.duration_minutes}} min · {{s.price | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</option>}</select></label>
+          <div class="two"><label>Data<input name="date" type="date" [(ngModel)]="form.date" [min]="todayString" required></label><label>Horário<input name="time" type="time" [(ngModel)]="form.time" required></label></div>
+          <label>Observações<textarea name="notes" rows="3" maxlength="2000" [(ngModel)]="form.client_notes" placeholder="Informações para o atendimento"></textarea></label>
+          @if (formError()) { <p class="error">{{ formError() }}</p> }
+          <div class="modal-actions"><button type="button" class="secondary" (click)="close()">Cancelar</button><button class="primary" [disabled]="saving() || catalogLoading() || !catalogReady()">{{ saving() ? 'Salvando...' : 'Confirmar agendamento' }}</button></div>
+        </form>
+      </section></div>
+    }
+  </main>
