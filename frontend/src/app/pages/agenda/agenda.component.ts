@@ -1,9 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
-import { environment } from '../../../environments/environment';
+import { CommonModule, DatePipe } from "@angular/common";
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpParams,
+} from "@angular/common/http";
+import { Component, computed, inject, signal } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { RouterLink } from "@angular/router";
+import { environment } from "../../../environments/environment";
 
 interface ClientOption {
   id: string;
@@ -52,11 +56,11 @@ interface AppointmentForm {
 }
 
 @Component({
-  selector: 'app-agenda',
+  selector: "app-agenda",
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule, RouterLink],
-  templateUrl: './agenda.component.html',
-  styleUrl: './agenda.component.css',
+  templateUrl: "./agenda.component.html",
+  styleUrl: "./agenda.component.css",
 })
 export class AgendaComponent {
   private readonly http = inject(HttpClient);
@@ -72,9 +76,9 @@ export class AgendaComponent {
   readonly catalogLoading = signal(false);
   readonly editing = signal(false);
   readonly saving = signal(false);
-  readonly error = signal('');
-  readonly formError = signal('');
-  readonly view = signal<'day' | 'week'>('day');
+  readonly error = signal("");
+  readonly formError = signal("");
+  readonly view = signal<"day" | "week">("day");
   readonly updatingStatusIds = signal<Set<string>>(new Set());
 
   selectedDate = new Date();
@@ -87,19 +91,19 @@ export class AgendaComponent {
 
   emptyForm(): AppointmentForm {
     return {
-      client_id: '',
-      professional_id: '',
-      service_id: '',
+      client_id: "",
+      professional_id: "",
+      service_id: "",
       date: this.toDateInput(new Date()),
-      time: '09:00',
-      client_notes: '',
+      time: "09:00",
+      client_notes: "",
     };
   }
 
   toDateInput(date: Date): string {
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   }
 
@@ -107,32 +111,32 @@ export class AgendaComponent {
     const start = new Date(this.selectedDate);
     start.setHours(0, 0, 0, 0);
 
-    if (this.view() === 'week') {
+    if (this.view() === "week") {
       const mondayOffset = (start.getDay() + 6) % 7;
       start.setDate(start.getDate() - mondayOffset);
     }
 
     const end = new Date(start);
-    end.setDate(end.getDate() + (this.view() === 'week' ? 7 : 1));
+    end.setDate(end.getDate() + (this.view() === "week" ? 7 : 1));
     return { start, end };
   }
 
   periodLabel(): string {
     const { start, end } = this.period();
-    if (this.view() === 'day') {
-      return start.toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
+    if (this.view() === "day") {
+      return start.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
       });
     }
 
     const lastDay = new Date(end);
     lastDay.setDate(lastDay.getDate() - 1);
-    return `${start.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} – ${lastDay.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+    return `${start.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} – ${lastDay.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}`;
   }
 
-  setView(view: 'day' | 'week'): void {
+  setView(view: "day" | "week"): void {
     if (this.view() === view) return;
     this.view.set(view);
     this.load();
@@ -141,7 +145,7 @@ export class AgendaComponent {
   move(direction: number): void {
     const nextDate = new Date(this.selectedDate);
     nextDate.setDate(
-      nextDate.getDate() + direction * (this.view() === 'week' ? 7 : 1),
+      nextDate.getDate() + direction * (this.view() === "week" ? 7 : 1),
     );
     this.selectedDate = nextDate;
     this.load();
@@ -156,11 +160,11 @@ export class AgendaComponent {
     const sequence = ++this.loadSequence;
     const { start, end } = this.period();
     const params = new HttpParams()
-      .set('start', start.toISOString())
-      .set('end', end.toISOString());
+      .set("start", start.toISOString())
+      .set("end", end.toISOString());
 
     this.loading.set(true);
-    this.error.set('');
+    this.error.set("");
 
     this.http
       .get<Appointment[]>(`${environment.apiUrl}/appointments`, { params })
@@ -173,7 +177,9 @@ export class AgendaComponent {
         error: (error: HttpErrorResponse) => {
           if (sequence !== this.loadSequence) return;
           this.appointments.set([]);
-          this.error.set(this.getErrorMessage(error, 'Não foi possível carregar a agenda.'));
+          this.error.set(
+            this.getErrorMessage(error, "Não foi possível carregar a agenda."),
+          );
           this.loading.set(false);
         },
       });
@@ -182,7 +188,7 @@ export class AgendaComponent {
   openNew(): void {
     this.form = this.emptyForm();
     this.form.date = this.toDateInput(this.selectedDate);
-    this.formError.set('');
+    this.formError.set("");
     this.editing.set(true);
     this.catalogLoading.set(true);
 
@@ -198,7 +204,7 @@ export class AgendaComponent {
           this.formError.set(
             this.getErrorMessage(
               error,
-              'Não foi possível carregar clientes, profissionais e serviços.',
+              "Não foi possível carregar clientes, profissionais e serviços.",
             ),
           );
         },
@@ -222,19 +228,23 @@ export class AgendaComponent {
   create(): void {
     if (this.saving() || !this.catalogReady()) return;
 
-    if (!this.form.client_id || !this.form.professional_id || !this.form.service_id) {
-      this.formError.set('Selecione cliente, profissional e serviço.');
+    if (
+      !this.form.client_id ||
+      !this.form.professional_id ||
+      !this.form.service_id
+    ) {
+      this.formError.set("Selecione cliente, profissional e serviço.");
       return;
     }
 
     this.saving.set(true);
-    this.formError.set('');
+    this.formError.set("");
 
     // O navegador interpreta a data/hora no fuso local antes de converter para ISO.
     const startsAt = new Date(`${this.form.date}T${this.form.time}:00`);
     if (Number.isNaN(startsAt.getTime())) {
       this.saving.set(false);
-      this.formError.set('Informe uma data e um horário válidos.');
+      this.formError.set("Informe uma data e um horário válidos.");
       return;
     }
 
@@ -246,22 +256,20 @@ export class AgendaComponent {
       client_notes: this.form.client_notes.trim() || null,
     };
 
-    this.http
-      .post(`${environment.apiUrl}/appointments`, payload)
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.editing.set(false);
-          this.selectedDate = new Date(`${this.form.date}T12:00:00`);
-          this.load();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.saving.set(false);
-          this.formError.set(
-            this.getErrorMessage(error, 'Não foi possível criar o agendamento.'),
-          );
-        },
-      });
+    this.http.post(`${environment.apiUrl}/appointments`, payload).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.editing.set(false);
+        this.selectedDate = new Date(`${this.form.date}T12:00:00`);
+        this.load();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.formError.set(
+          this.getErrorMessage(error, "Não foi possível criar o agendamento."),
+        );
+      },
+    });
   }
 
   isStatusUpdating(appointmentId: string): boolean {
@@ -272,7 +280,7 @@ export class AgendaComponent {
     if (status === item.status || this.isStatusUpdating(item.id)) return;
 
     this.updatingStatusIds.update((ids) => new Set(ids).add(item.id));
-    this.error.set('');
+    this.error.set("");
 
     this.http
       .patch(`${environment.apiUrl}/appointments/${item.id}/status`, { status })
@@ -300,7 +308,7 @@ export class AgendaComponent {
             ),
           );
           this.error.set(
-            this.getErrorMessage(error, 'Não foi possível atualizar o status.'),
+            this.getErrorMessage(error, "Não foi possível atualizar o status."),
           );
         },
       });
@@ -308,18 +316,19 @@ export class AgendaComponent {
 
   statusLabel(status: string): string {
     const labels: Record<string, string> = {
-      pending: 'Pendente',
-      confirmed: 'Confirmado',
-      in_progress: 'Em atendimento',
-      completed: 'Concluído',
-      cancelled: 'Cancelado',
-      no_show: 'Não compareceu',
+      pending: "Pendente",
+      confirmed: "Confirmado",
+      in_progress: "Em atendimento",
+      completed: "Concluído",
+      cancelled: "Cancelado",
+      no_show: "Não compareceu",
     };
     return labels[status] ?? status;
   }
 
-  groupedAppointments(): Array<{ day: Date; items: Appointment[] }> {
+  readonly groupedAppointments = computed(() => {
     const groups = new Map<string, Appointment[]>();
+
     for (const appointment of this.appointments()) {
       const key = this.toDateInput(new Date(appointment.starts_at));
       const items = groups.get(key) ?? [];
@@ -328,15 +337,22 @@ export class AgendaComponent {
 
     return [...groups.entries()]
       .sort(([first], [second]) => first.localeCompare(second))
-      .map(([day, items]) => ({ day: new Date(`${day}T12:00:00`), items }));
-  }
+      .map(([key, items]) => ({
+        key,
+        day: new Date(`${key}T12:00:00`),
+        items,
+      }));
+  });
 
   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
     const detail = error.error?.detail;
-    if (typeof detail === 'string' && detail.trim()) return detail;
-    if (error.status === 0) return 'Não foi possível conectar à API. Verifique se o backend está ativo.';
-    if (error.status === 401) return 'Sua sessão não foi aceita pela API. Saia e entre novamente; se persistir, verifique a validação do token no backend.';
-    if (error.status === 403) return 'Seu perfil não tem permissão para esta operação.';
+    if (typeof detail === "string" && detail.trim()) return detail;
+    if (error.status === 0)
+      return "Não foi possível conectar à API. Verifique se o backend está ativo.";
+    if (error.status === 401)
+      return "Sua sessão não foi aceita pela API. Saia e entre novamente; se persistir, verifique a validação do token no backend.";
+    if (error.status === 403)
+      return "Seu perfil não tem permissão para esta operação.";
     return fallback;
   }
 }

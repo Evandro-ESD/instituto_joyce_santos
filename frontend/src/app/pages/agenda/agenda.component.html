@@ -47,8 +47,7 @@
         <button class="primary" (click)="openNew()">Criar agendamento</button>
       </div>
     } @else {
-      <!-- @for (group of groupedAppointments(); track group.day) { -->
-      @for (group of groupedAppointments(); track $index) {
+      @for (group of groupedAppointments(); track group.key) {
         <section class="day-group">
           <div class="day-heading">
             <strong>{{
