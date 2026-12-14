@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -32,7 +33,7 @@ def current_user(
         raise HTTPException(status_code=401, detail="Sessão inválida ou expirada.")
 
 
-def current_profile(user=Depends(current_user)):
+def current_profile(user=Depends(current_user)) -> dict[str, Any]:
     try:
         result = (
             get_admin_client()
@@ -43,12 +44,16 @@ def current_profile(user=Depends(current_user)):
             .execute()
         )
         profile = result.data
-        if not profile or not profile.get("active"):
+
+        # Garante em tempo de execução e para o Pylance que é um dicionário
+        if not isinstance(profile, dict) or not profile.get("active"):
             raise ValueError("Perfil inativo")
+
         if profile.get("role") not in {"admin", "receptionist", "professional"}:
             raise HTTPException(
                 status_code=403, detail="Acesso administrativo não autorizado."
             )
+
         return profile
     except HTTPException:
         raise
@@ -58,7 +63,9 @@ def current_profile(user=Depends(current_user)):
         )
 
 
-def client_manager(profile=Depends(current_profile)):
+def client_manager(
+    profile: dict[str, Any] = Depends(current_profile),
+) -> dict[str, Any]:
     if profile.get("role") not in {"admin", "receptionist"}:
         raise HTTPException(
             status_code=403,
@@ -67,7 +74,7 @@ def client_manager(profile=Depends(current_profile)):
     return profile
 
 
-def admin_manager(profile=Depends(current_profile)):
+def admin_manager(profile: dict[str, Any] = Depends(current_profile)) -> dict[str, Any]:
     if profile.get("role") != "admin":
         raise HTTPException(
             status_code=403,

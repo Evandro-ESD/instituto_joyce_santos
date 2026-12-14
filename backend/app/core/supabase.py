@@ -13,3 +13,9 @@ def get_admin_client() -> Client:
 def get_auth_client() -> Client:
     settings = get_settings()
     return create_client(settings.supabase_url, settings.supabase_anon_key)
+
+
+teste = get_auth_client()
+print(teste)
+print(teste.auth)
+print(teste.auth_url)
